@@ -10,7 +10,8 @@ os.environ['LANG'] = 'C.UTF-8'
 os.environ['LC_ALL'] = 'C.UTF-8'
 locale.setlocale(locale.LC_ALL, 'C.UTF-8')
 
-DATA_DIR = Path('/opt/homesite/data')
+# The data dir can be changed with an environment variable (used for unit tests)
+DATA_DIR = Path(os.environ.get('HOMESITE_DATA_DIR', '/opt/homesite/data'))
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 PRIVATE_DIR = DATA_DIR / 'private'
 PRIVATE_DIR.mkdir(exist_ok=True)
@@ -33,7 +34,13 @@ TEST_RUNNER = 'django.test.runner.DiscoverRunner'
 # and for ALLOWED_HOSTS if not set in the settings override file.
 SITE_DOMAIN = 'localhost'
 ALLOWED_HOSTS = []
-X_FRAME_OPTIONS = 'SAMEORIGIN'
+X_FRAME_OPTIONS = 'SAMEORIGIN'  # Required for the Munin iframe
+
+# Deployment checks (manage.py check --deploy) intentionally ignored:
+# - security.W004: HSTS is not enabled by default (see SECURE_HSTS_SECONDS below).
+# - security.W008: the redirection from HTTP to HTTPS is done by Nginx.
+# - security.W019: X_FRAME_OPTIONS must be SAMEORIGIN for the Munin iframe.
+SILENCED_SYSTEM_CHECKS = ['security.W004', 'security.W008', 'security.W019']
 
 # Local time zone for this installation. Choices can be found here:
 # http://en.wikipedia.org/wiki/List_of_tz_zones_by_name
@@ -197,6 +204,12 @@ LOGGING = {
             'level': 'INFO',
             'propagate': True,
         },
+        'django.security.DisallowedHost': {
+            # Requests with an unknown host (bots scanning IP addresses for example)
+            # are only written in the log file: no email is sent to the admins.
+            'handlers': ['django_log_file'],
+            'propagate': False,
+        },
         'homesite.auth': {
             # Authentication events, used by fail2ban
             'handlers': ['auth_log_file'],
@@ -296,6 +309,7 @@ if DEBUG:
     TEMPLATES[0]['OPTIONS']['string_if_invalid'] = 'Invalid template string: "%s"'
     LOGGING['root']['level'] = 'DEBUG'
     LOGGING['root']['handlers'] = ['console']
+    LOGGING['loggers']['django.security.DisallowedHost']['handlers'] = ['console']
     import warnings
     warnings.simplefilter('always')
     warnings.simplefilter('ignore', ResourceWarning)  # Hide unclosed files warnings

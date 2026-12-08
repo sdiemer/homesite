@@ -3,7 +3,7 @@ DOCKER_WORK_DIR ?= /opt/src
 DOCKER_RUN ?= docker run --rm -v ${CURDIR}:${DOCKER_WORK_DIR} --name homesite
 PROJECT_PORT ?= 8500
 
-.PHONY: build rebuild push pull lint lint_local deadcode deadcode_local audit audit_local list_installed_files list_installed_files_local clean check_settings run run_local shell django_shell django_shell_local
+.PHONY: build rebuild push pull lint lint_local deadcode deadcode_local test test_local check_deploy check_deploy_local audit audit_local list_installed_files list_installed_files_local clean check_settings run run_local shell django_shell django_shell_local
 
 
 build:
@@ -33,6 +33,19 @@ deadcode:
 
 deadcode_local:
 	vulture --min-confidence 90 --ignore-names args,kwargs homesite
+
+test:
+	${DOCKER_RUN} ${DOCKER_IMAGE} test_local
+
+test_local:
+	django-manage test homesite --settings=homesite.tests.settings
+
+check_deploy:
+	${DOCKER_RUN} ${DOCKER_IMAGE} check_deploy_local
+
+check_deploy_local:
+	# Check production settings (with the tests settings to use a temporary data dir)
+	django-manage check --deploy --fail-level WARNING --settings=homesite.tests.settings
 
 audit:
 	${DOCKER_RUN} ${DOCKER_IMAGE} audit_local

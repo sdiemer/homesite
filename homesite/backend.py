@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.contrib.auth.backends import BaseBackend
-from django.contrib.auth.hashers import check_password
+from django.contrib.auth.hashers import check_password, make_password
 from django.contrib.auth.models import User
 
 
@@ -18,6 +18,9 @@ class SettingsBackend(BaseBackend):
     def authenticate(self, request, username=None, password=None):
         user_dict = settings.AUTHENTICATION_USERS.get(username)
         if not user_dict or not user_dict.get('password'):
+            # Run the password hasher to reduce the timing difference between
+            # existing and non-existing users (same as Django ModelBackend).
+            make_password(password)
             return None
         pwd_valid = check_password(password, user_dict['password'])
         if pwd_valid:
@@ -28,6 +31,9 @@ class SettingsBackend(BaseBackend):
 
     def get_user(self, user_id):
         users = list(settings.AUTHENTICATION_USERS.keys())
+        if user_id < 1:
+            # Avoid negative indexes
+            return None
         try:
             username = users[user_id - 1]
         except IndexError:

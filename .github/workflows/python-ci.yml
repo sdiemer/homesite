@@ -34,6 +34,12 @@ jobs:
       run: |
         make lint_local
         make deadcode_local
+    - name: Run tests with Python ${{ matrix.python-version }}
+      run: |
+        make test_local
+    - name: Check deployment settings
+      run: |
+        make check_deploy_local
     - name: Check dependencies for known vulnerabilities
       run: |
         make audit_local
