@@ -1,4 +1,4 @@
-FROM debian:trixie
+FROM debian:trixie-slim
 
 RUN apt update
 RUN apt install -y make git procps sudo ca-certificates nginx ssl-cert uwsgi uwsgi-plugin-python3 python3-venv munin munin-node
