@@ -75,13 +75,23 @@ header a:active {
 	text-decoration: none;
 }
 
-aside a {
+aside a,
+aside button.logout {
 	margin: 10px 0;
 	padding: 10px;
 	display: block;
 	color: #ddd;
 }
-aside a:hover {
+aside button.logout {
+	width: 100%;
+	border: 0 none;
+	background: none;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+aside a:hover,
+aside button.logout:hover {
 	color: #fff;
 	background-color: #000;
 	text-decoration: none;

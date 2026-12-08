@@ -1,11 +1,15 @@
 from django.conf import settings
+from django.contrib.auth import views as auth_views
 from django.urls import include, re_path
 from django.views.generic import TemplateView
 from django.views.static import serve
 
 urlpatterns = [
     # Authentication
-    re_path(r'^', include('django.contrib.auth.urls')),
+    # Only login and logout are exposed: users are defined in settings (no database),
+    # so password reset and change views cannot work.
+    re_path(r'^login/$', auth_views.LoginView.as_view(), name='login'),
+    re_path(r'^logout/$', auth_views.LogoutView.as_view(), name='logout'),
     # Base app
     re_path(r'^', include('homesite.base.urls')),
     # media serving

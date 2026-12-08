@@ -1,6 +1,7 @@
 import logging
 import os
 import subprocess
+from urllib.parse import quote
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
@@ -8,7 +9,7 @@ from django.core.exceptions import PermissionDenied
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import render
 from django.urls import reverse
-from django.utils.http import http_date
+from django.utils.http import content_disposition_header, http_date
 from django.views.static import serve
 from django_web_utils.monitoring import sysinfo
 
@@ -24,20 +25,24 @@ def get_ip(request):
 def serve_path(request, root_dir, path, login_required=True):
     if login_required and not request.user.is_authenticated:
         raise PermissionDenied()
-    if '..' in path:
+    # Ensure that the requested file is inside the root dir
+    # ("path" can be absolute or contain ".." components).
+    root_dir = root_dir.resolve()
+    file_path = (root_dir / path).resolve()
+    if not file_path.is_relative_to(root_dir) or file_path == root_dir:
         raise Http404()
-    file_path = root_dir / path
     if not settings.DEBUG:
         # Use Nginx X-Accel feature:
         # https://www.nginx.com/resources/wiki/start/topics/examples/x-accel/
         response = HttpResponse()
         response['Content-Type'] = ''  # Let Nginx guess the content type
-        response['Content-Disposition'] = f'attachment; filename={file_path.name}'
-        response['X-Accel-Redirect'] = f'/{root_dir.name}-internal/{path}'
+        response['Content-Disposition'] = content_disposition_header(as_attachment=True, filename=file_path.name)
+        # The URI must be quoted (non ASCII characters are not allowed in headers)
+        response['X-Accel-Redirect'] = quote(f'/{root_dir.name}-internal/{file_path.relative_to(root_dir).as_posix()}')
         return response
     if not file_path.is_file():
         raise Http404()
-    return FileResponse(open(file_path, 'rb'))
+    return FileResponse(open(file_path, 'rb'), as_attachment=True)
 
 
 @login_required
@@ -120,7 +125,8 @@ def munin_cgi(request, path):
     if script not in ('munin-cgi-html', 'munin-cgi-graph'):
         raise Http404()
     script = os.path.join(settings.MUNIN_SCRIPTS_DIR, script)
-    cmd = ['sudo', '-E', '-u', 'www-data', '-g', 'www-data', script]
+    # Allowed by the sudo rule in deployment/sudoers (non interactive: fail if not allowed)
+    cmd = ['sudo', '-n', '-u', 'www-data', '-g', 'www-data', script]
     path_info = '/' + '/'.join(splitted[1:])
     query_string = full_path.split('?')[1].strip('&')
     # Run CGI script

@@ -10,6 +10,7 @@ Simple web site for my home server.
 * uwsgi
 * uwsgi-plugin-python3
 * fail2ban (recommended, protects the login form against brute force)
+* sudo (used to run Munin CGI scripts)
 
 ## Installation on Debian/Ubuntu
 

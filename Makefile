@@ -1,7 +1,9 @@
 DOCKER_IMAGE ?= homesite:latest
 DOCKER_WORK_DIR ?= /opt/src
-DOCKER_RUN ?= docker run --rm -it -v ${CURDIR}:${DOCKER_WORK_DIR} --name homesite
+DOCKER_RUN ?= docker run --rm -v ${CURDIR}:${DOCKER_WORK_DIR} --name homesite
 PROJECT_PORT ?= 8500
+
+.PHONY: build rebuild push pull lint lint_local deadcode deadcode_local audit audit_local list_installed_files list_installed_files_local clean check_settings run run_local shell django_shell django_shell_local
 
 
 build:
@@ -32,6 +34,13 @@ deadcode:
 deadcode_local:
 	vulture --min-confidence 90 --ignore-names args,kwargs homesite
 
+audit:
+	${DOCKER_RUN} ${DOCKER_IMAGE} audit_local
+
+audit_local:
+	# Check installed Python packages for known vulnerabilities
+	pip-audit --local --skip-editable
+
 list_installed_files:
 	${DOCKER_RUN} ${DOCKER_IMAGE} list_installed_files_local
 
@@ -45,17 +54,20 @@ list_installed_files_local:
 
 clean:
 	rm -rf .coverage .pytest_cache .local .eggs build dist *.egg-info
-	find . -type f -name *.pyc -delete
+	find . -type f -name '*.pyc' -delete
 	find . -type d -name __pycache__ -delete
 
 check_settings:
-	test -f data/private/settings_override.py || echo ' \
-		# Local settings \
-		DEBUG = True \
-		DEBUG_TOOLBAR = True \
-		SESSION_COOKIE_SECURE = False \
-		CSRF_COOKIE_SECURE = False \
-		' > data/private/settings_override.py
+	# Settings file for development
+	mkdir -p data/private
+	test -f data/private/settings_override.py || printf '%s\n' \
+		'# Local settings' \
+		'DEBUG = True' \
+		'DEBUG_TOOLBAR = True' \
+		'SESSION_COOKIE_SECURE = False' \
+		'CSRF_COOKIE_SECURE = False' \
+		"SECRET_KEY = 'django-insecure-local-development-key'" \
+		> data/private/settings_override.py
 
 run:check_settings
 	echo 'Serving site on https://localhost:${PROJECT_PORT}'
@@ -72,10 +84,10 @@ run_local:
 	tail -f /opt/homesite/data/tmp/*.log
 
 shell:
-	${DOCKER_RUN} --entrypoint /bin/bash ${DOCKER_IMAGE}
+	${DOCKER_RUN} -it --entrypoint /bin/bash ${DOCKER_IMAGE}
 
 django_shell:check_settings
-	${DOCKER_RUN} ${DOCKER_IMAGE} django_shell_local
+	${DOCKER_RUN} -it ${DOCKER_IMAGE} django_shell_local
 
 django_shell_local:
-	python3 homesite/manage.py shell
+	django-manage shell

@@ -31,6 +31,11 @@ ARG USER_GID
 RUN groupadd --gid ${USER_GID} homesite
 RUN useradd --uid ${USER_UID} --gid ${USER_GID} --system --shell /usr/sbin/nologin --home /opt/homesite/data homesite
 RUN echo "homesite ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+# Same sudo rule as in production for Munin CGI scripts
+COPY deployment/sudoers /etc/sudoers.d/homesite
+RUN chmod 440 /etc/sudoers.d/homesite && visudo -c
+# Nginx must be in the homesite group to access the uWSGI socket
+RUN usermod -aG homesite www-data
 
 USER homesite
 EXPOSE 443

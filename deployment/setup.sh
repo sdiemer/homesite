@@ -25,7 +25,8 @@ if ! test -d /opt/homesite/venv; then
 	python3 -m venv /opt/homesite/venv
 fi
 /opt/homesite/venv/bin/pip install --no-cache-dir --upgrade pip setuptools wheel
-/opt/homesite/venv/bin/pip install --no-cache-dir --editable '.'
+# Eager upgrade to get security fixes of dependencies (within the ranges of pyproject.toml)
+/opt/homesite/venv/bin/pip install --no-cache-dir --upgrade --upgrade-strategy eager --editable '.'
 
 # Main entry point
 ln -sfn /opt/homesite/venv/bin/homesite-control /usr/local/bin/homesite-control
@@ -48,6 +49,8 @@ chown homesite:www-data /opt/homesite/data
 chmod 700 /opt/homesite/data/private
 
 # Nginx configuration
+# Nginx must be in the homesite group to access the uWSGI socket
+usermod -aG homesite www-data
 site_domain=$(grep SITE_DOMAIN /opt/homesite/data/private/settings_override.py | awk '{print $2}' FS='=' | tr -d "' \"")
 sed -i "s/server_name vhost-domain;/server_name ${site_domain};/g" /opt/homesite/repo/deployment/nginx.conf
 ln -sfn /opt/homesite/repo/deployment/nginx.conf /etc/nginx/sites-available/homesite.conf
@@ -68,6 +71,9 @@ if test -d /var/lib/munin; then
 	mkdir -p /var/lib/munin/cgi-tmp/munin-cgi-graph
 	chmod -R 770 /var/lib/munin/cgi-tmp/munin-cgi-graph
 	chown -R www-data:homesite /var/lib/munin/cgi-tmp/munin-cgi-graph
+	# Sudo rule to run Munin CGI scripts as www-data (checked before installation)
+	visudo -cf /opt/homesite/repo/deployment/sudoers
+	install -o root -g root -m 440 /opt/homesite/repo/deployment/sudoers /etc/sudoers.d/homesite
 fi
 
 # Fail2ban (protection of the login form against brute force)

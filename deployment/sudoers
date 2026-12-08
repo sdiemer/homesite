@@ -1,0 +1,7 @@
+# Sudo rules for Homesite (installed in /etc/sudoers.d/homesite by deployment/setup.sh).
+# Allow the "homesite" user to run only the Munin CGI scripts as "www-data".
+# The CGI environment variables are kept (the rest of the environment is reset).
+
+Cmnd_Alias HOMESITE_MUNIN_CGI = /usr/lib/munin/cgi/munin-cgi-html, /usr/lib/munin/cgi/munin-cgi-graph
+Defaults!HOMESITE_MUNIN_CGI env_keep += "PATH_INFO QUERY_STRING REQUEST_METHOD"
+homesite ALL = (www-data : www-data) NOPASSWD: HOMESITE_MUNIN_CGI

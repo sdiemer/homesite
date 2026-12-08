@@ -28,10 +28,12 @@
 	<aside>
 		<div class="account">
 			{% if user.is_authenticated %}
-				<a class="logout" href="{% url 'logout' %}">
-					<span>{% trans 'Logged as' %} {{ user.username }}</span>
-					<span>{% trans 'Logout' %}</span>
-				</a>
+				<form method="post" action="{% url 'logout' %}">{% csrf_token %}
+					<button class="logout" type="submit">
+						<span>{% trans 'Logged as' %} {{ user.username }}</span>
+						<span>{% trans 'Logout' %}</span>
+					</button>
+				</form>
 			{% else %}
 				<a class="login" href="{% url 'login' %}">
 					<span>{% trans 'Login' %}</span>

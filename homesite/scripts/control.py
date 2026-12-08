@@ -13,7 +13,7 @@ USER = 'homesite'
 OPT_DIR = Path('/opt/homesite')
 TMP_DIR = OPT_DIR / 'data/tmp'
 USWGI_INI = OPT_DIR / 'repo/deployment/uwsgi.ini'
-MAX_DUMPS = 10
+UWSGI_PID = TMP_DIR / 'uwsgi.pid'
 
 
 def _run(*args):
@@ -30,7 +30,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.strip())
     parser.add_argument(
         'action',
-        choices=['start', 'stop', 'restart', 'manage', 'update'],
+        choices=['start', 'stop', 'restart', 'reload', 'manage', 'update'],
         help='Action to run.'
     )
     parser.add_argument(
@@ -55,6 +55,8 @@ def main():
         stop()
     if args.action in ('start', 'restart'):
         start(args.autoreload)
+    if args.action == 'reload':
+        sys.exit(reload())
     if args.action == 'manage':
         manage(*args.args)
     if args.action == 'update':
@@ -72,13 +74,21 @@ def manage(*args):
 
 def update():
     print('---- Updating server ----')
-    os.execl('/bin/bash', 'bash', str(OPT_DIR / 'deployment/setup.sh'))
+    os.execl('/bin/bash', 'bash', str(OPT_DIR / 'repo/deployment/setup.sh'))
 
 
 def stop():
     print('---- Stopping server ----')
     rc = _run('pkill', '-U', USER, '-9', '-f', '--', f'uwsgi --ini {USWGI_INI}')
     print(f'pkill return code: {rc}')
+
+
+def reload():
+    print('---- Reloading server ----')
+    # Graceful reload of uWSGI workers
+    rc = _run('runuser', '-u', USER, '--', 'uwsgi', '--reload', str(UWSGI_PID))
+    print(f'uwsgi reload return code: {rc}')
+    return rc
 
 
 def start(autoreload):
