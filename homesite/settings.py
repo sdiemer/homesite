@@ -151,6 +151,10 @@ LOGGING = {
             '()': 'django.utils.log.ServerFormatter',
             'format': '%(asctime)s %(module)s %(levelname)s %(message)s',
         },
+        'auth': {
+            # Keep this format in sync with deployment/fail2ban/filter.d/homesite.conf
+            'format': '%(asctime)s %(levelname)s %(message)s',
+        },
     },
     'filters': {
         'require_debug_false': {
@@ -173,12 +177,23 @@ LOGGING = {
             'formatter': 'verbose',
             'filename': TMP_DIR / 'django.log',
         },
+        'auth_log_file': {
+            'class': 'logging.FileHandler',
+            'formatter': 'auth',
+            'filename': TMP_DIR / 'auth.log',
+        },
     },
     'loggers': {
         'django.request': {
             'handlers': ['mail_admins'],
             'level': 'ERROR',
             'propagate': True,
+        },
+        'homesite.auth': {
+            # Authentication events, used by fail2ban
+            'handlers': ['auth_log_file'],
+            'level': 'INFO',
+            'propagate': False,
         },
     },
     'root': {

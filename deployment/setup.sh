@@ -70,6 +70,22 @@ if test -d /var/lib/munin; then
 	chown -R www-data:homesite /var/lib/munin/cgi-tmp/munin-cgi-graph
 fi
 
+# Fail2ban (protection of the login form against brute force)
+# The log file must exist before fail2ban loads the jail.
+install -d -o homesite -g homesite /opt/homesite/data/tmp
+if ! test -f /opt/homesite/data/tmp/auth.log; then
+	install -o homesite -g homesite -m 640 /dev/null /opt/homesite/data/tmp/auth.log
+fi
+if command -v fail2ban-client >/dev/null; then
+	ln -sfn /opt/homesite/repo/deployment/fail2ban/filter.d/homesite.conf /etc/fail2ban/filter.d/homesite.conf
+	ln -sfn /opt/homesite/repo/deployment/fail2ban/jail.d/homesite.conf /etc/fail2ban/jail.d/homesite.conf
+	systemctl enable fail2ban
+	# Reload the configuration if fail2ban is running, start it otherwise
+	systemctl reload-or-restart fail2ban
+else
+	echo -e "    \033[93m[WARNING]\033[0m fail2ban is not installed: the login form is not protected against brute force."
+fi
+
 # Systemd service
 ln -sfn /opt/homesite/repo/deployment/homesite.service /lib/systemd/system/homesite.service
 systemctl enable homesite

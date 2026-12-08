@@ -9,6 +9,7 @@ Simple web site for my home server.
 * [libcgi-fast-perl]
 * uwsgi
 * uwsgi-plugin-python3
+* fail2ban (recommended, protects the login form against brute force)
 
 ## Installation on Debian/Ubuntu
 
