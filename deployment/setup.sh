@@ -92,6 +92,13 @@ else
 	echo -e "    \033[93m[WARNING]\033[0m fail2ban is not installed: the login form is not protected against brute force."
 fi
 
+# Logrotate (logrotate ignores configuration files not owned by root or writable by others)
+if test -d /etc/logrotate.d; then
+	install -o root -g root -m 644 /opt/homesite/repo/deployment/logrotate.conf /etc/logrotate.d/homesite
+else
+	echo -e "    \033[93m[WARNING]\033[0m logrotate is not installed: the log files will not be rotated."
+fi
+
 # Systemd service
 ln -sfn /opt/homesite/repo/deployment/homesite.service /lib/systemd/system/homesite.service
 systemctl enable homesite
