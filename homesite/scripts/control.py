@@ -14,6 +14,7 @@ OPT_DIR = Path('/opt/homesite')
 TMP_DIR = OPT_DIR / 'data/tmp'
 USWGI_INI = OPT_DIR / 'repo/deployment/uwsgi.ini'
 UWSGI_PID = TMP_DIR / 'uwsgi.pid'
+SETTINGS_MODULE = 'homesite.settings'
 
 
 def _run(*args):
@@ -66,9 +67,11 @@ def main():
 
 def manage(*args):
     print('---- Starting manage ----')
+    # The environment is kept by runuser (no login shell)
+    os.environ['DJANGO_SETTINGS_MODULE'] = SETTINGS_MODULE
     os.execl(
         '/usr/sbin/runuser', 'runuser', '-u', USER, '--',
-        str(OPT_DIR / 'venv/bin/django-manage'), *args
+        str(OPT_DIR / 'venv/bin/django-admin'), *args
     )
 
 

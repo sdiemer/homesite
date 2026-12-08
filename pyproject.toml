@@ -37,7 +37,6 @@ dev = [
 
 [project.scripts]
 homesite-control = "homesite.scripts.control:main"
-django-manage = "homesite.scripts.manage:main"
 
 [project.urls]
 Repository = "https://github.com/sdiemer/homesite"

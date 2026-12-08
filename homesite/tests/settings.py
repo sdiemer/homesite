@@ -2,7 +2,7 @@
 Settings for unit tests.
 
 A temporary data dir is used instead of /opt/homesite/data.
-Usage: django-manage test homesite --settings=homesite.tests.settings
+Usage: django-admin test homesite --settings=homesite.tests.settings
 """
 import atexit
 import os

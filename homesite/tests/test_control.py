@@ -8,7 +8,7 @@ from homesite.scripts import control
 
 
 class ControlScriptTests(SimpleTestCase):
-    def _run_main(self, *args, uid=0, run_rc=0):
+    def _run_main(self, *args, uid=0, run_rc=0, execl_side_effect=None):
         """
         Run the control script with mocked system calls.
         Return the exit code and the mocks of subprocess.run and os.execl.
@@ -18,7 +18,7 @@ class ControlScriptTests(SimpleTestCase):
             mock.patch.object(control.sys, 'argv', ['homesite-control', *args]),
             mock.patch.object(control.os, 'getuid', return_value=uid),
             mock.patch.object(control.subprocess, 'run', return_value=process) as run,
-            mock.patch.object(control.os, 'execl') as execl,
+            mock.patch.object(control.os, 'execl', side_effect=execl_side_effect) as execl,
             contextlib.redirect_stdout(io.StringIO()),
             self.assertRaises(SystemExit) as exit_cm,
         ):
@@ -57,7 +57,14 @@ class ControlScriptTests(SimpleTestCase):
             'uwsgi', '--ini', '/opt/homesite/repo/deployment/uwsgi.ini'))
 
     def test_manage(self):
-        _code, _run, execl = self._run_main('manage', 'check', '--deploy')
+        env_at_exec = {}
+        # An existing value in the environment must be replaced
+        with mock.patch.dict(control.os.environ, {'DJANGO_SETTINGS_MODULE': 'other.settings'}):
+            _code, _run, execl = self._run_main(
+                'manage', 'check', '--deploy',
+                execl_side_effect=lambda *args: env_at_exec.update(control.os.environ))
         self.assertEqual(execl.call_args.args, (
             '/usr/sbin/runuser', 'runuser', '-u', 'homesite', '--',
-            '/opt/homesite/venv/bin/django-manage', 'check', '--deploy'))
+            '/opt/homesite/venv/bin/django-admin', 'check', '--deploy'))
+        # The settings module is always set by the control script
+        self.assertEqual(env_at_exec['DJANGO_SETTINGS_MODULE'], 'homesite.settings')

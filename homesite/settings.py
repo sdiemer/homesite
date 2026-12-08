@@ -36,7 +36,7 @@ SITE_DOMAIN = 'localhost'
 ALLOWED_HOSTS = []
 X_FRAME_OPTIONS = 'SAMEORIGIN'  # Required for the Munin iframe
 
-# Deployment checks (manage.py check --deploy) intentionally ignored:
+# Deployment checks (django-admin check --deploy) intentionally ignored:
 # - security.W004: HSTS is not enabled by default (see SECURE_HSTS_SECONDS below).
 # - security.W008: the redirection from HTTP to HTTPS is done by Nginx.
 # - security.W019: X_FRAME_OPTIONS must be SAMEORIGIN for the Munin iframe.
