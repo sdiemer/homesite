@@ -10,7 +10,6 @@ __pycache__/
 coverage*
 htmlcov
 report.xml
-.mypy_cache
 .pytest_cache
 
 # Local run data

@@ -24,13 +24,7 @@ lint:
 	${DOCKER_RUN} ${DOCKER_IMAGE} lint_local
 
 lint_local:
-	flake8 homesite
-
-typing:
-	${DOCKER_RUN} ${DOCKER_IMAGE} typing_local
-
-typing_local:
-	mypy homesite
+	ruff check homesite
 
 deadcode:
 	${DOCKER_RUN} ${DOCKER_IMAGE} deadcode_local
