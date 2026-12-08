@@ -5,7 +5,7 @@ import subprocess
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.http import HttpResponse, FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils.http import http_date
@@ -144,5 +144,5 @@ def munin_cgi(request, path):
         raise Http404()
     else:
         msg = 'Munin CGI script returned an unhandled response.'
-        logger.error(msg + '\n' + out.decode('utf-8', 'ignore')[:200])
+        logger.error('%s\n%s', msg, out.decode('utf-8', 'ignore')[:200])
         return HttpResponse(msg, content_type='text/plain; charset=utf-8', status=400)

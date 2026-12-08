@@ -5,9 +5,9 @@ from django.contrib.auth.models import User
 
 
 class SettingsBackend(BaseBackend):
-    '''
+    """
     Authenticate against the settings AUTHENTICATION_USERS.
-    '''
+    """
 
     def _get_user_object(self, username, user_id, **info):
         user = User(id=user_id, username=username, **info)

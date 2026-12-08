@@ -3,7 +3,6 @@ from django.urls import include, re_path
 from django.views.generic import TemplateView
 from django.views.static import serve
 
-
 urlpatterns = [
     # Authentication
     re_path(r'^', include('django.contrib.auth.urls')),

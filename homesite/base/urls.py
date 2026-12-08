@@ -3,7 +3,6 @@ from django.urls import include, re_path
 
 from homesite.base import views
 
-
 urlpatterns = [
     re_path(r'^get_ip/$', views.get_ip, name='get_ip'),
     # File brwoser

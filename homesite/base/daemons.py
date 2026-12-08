@@ -1,12 +1,12 @@
-from django.utils.translation import gettext_lazy as _
 from django.conf import settings
+from django.utils.translation import gettext_lazy as _
 
 
-def CAN_ACCESS(request):
+def CAN_ACCESS(request):  # noqa: N802 (name required by django-web-utils)
     return request.user.is_superuser
 
 
-def CAN_CONTROL(request):
+def CAN_CONTROL(request):  # noqa: N802 (name required by django-web-utils)
     return request.user.is_superuser
 
 

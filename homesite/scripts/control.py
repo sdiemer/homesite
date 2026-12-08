@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-'''
+"""
 Script to control homesite server.
-'''
-from pathlib import Path
+"""
 import argparse
 import datetime
 import os
+from pathlib import Path
 import subprocess
 import sys
-
 
 USER = 'homesite'
 OPT_DIR = Path('/opt/homesite')
